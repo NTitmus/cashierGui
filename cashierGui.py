@@ -37,23 +37,23 @@ def formatItemList(itemList):
     for i in itemList:
         #returnString = returnString + i["itemName"] + "\t" + str(i["cost"]) + "\n"
         #returnString = i[1] + "\t" + str(i[2])
-        returnString = standardizeListBox(i)
+        returnString = standardize(i, 30, 51)
         newList.append(returnString)
     return newList
 
-def standardizeListBox(list):
+def standardize(list, truncateLength, boxWidth):
     newline = ""
     itemName = list[1]
     itemPrice = list[2]
     itemPriceString = f"{int(itemPrice)}"
-    if len(itemName) < 31:
+    if len(itemName) < (truncateLength + 1):
         #newline = itemName + "-" * 5 + "-" * (20-len(itemName)) + str(itemPrice) + "\n"
-        spaces = 51-(len(itemName) + len(itemPriceString))
+        spaces = boxWidth-(len(itemName) + len(itemPriceString))
         newline = itemName + "." * spaces + itemPriceString + "\n"
     else:
         #newline = itemName[:20] + "-" * 5 + str(itemPrice) + "\n"
-        spaces = 21 - len(itemPriceString)
-        newline = itemName[:30] + "." * spaces + itemPriceString + "\n"
+        spaces = (boxWidth-truncateLength) - len(itemPriceString)
+        newline = itemName[:truncateLength] + "." * spaces + itemPriceString + "\n"
     return newline
 
 def getTotalCost(itemList):
@@ -77,13 +77,30 @@ def displayLastItem(itemList):
     image = itemList[-1][4]
     return image
 
+def printReceiptHeader(p):
+    p.text("*******************************\n")
+    p.text("-------------------------------\n")
+    p.text("\n")
+    p.text("Zizzi's Shop")
+    p.text("\n")
+    p.text("THANK YOU FOR SHOPPING!")
+    p.text("\n")
+    p.text("\n")
+    p.text("sssssssssssssssssssssssssssssss\n")
+    p.text("\n")
+
+#def printReceiptItemList(p, itemList):
+
+
 todayDate = datetime.now()
-formattedDateString = todayDate.strftime("%A %e %B %Y %I:%M %p")
+#formattedDateString = todayDate.strftime("%A %e %B %Y %I:%M %p")
+formattedDateString = todayDate.strftime("%A %e %B %Y")
 print(formattedDateString)
 
 layout = [
     [sg.Image(source='./shopname.png', size=(620,120))],
-    [sg.Text(formattedDateString, font='Comic 14', pad=((270,0),0))],
+    #[sg.Text(formattedDateString, font='Comic 14', pad=((270,0),0))],
+    [sg.Push(), sg.Text(formattedDateString, font='Comic 14')],
     [sg.Text('Barcode:', font='Comic 14'),
      sg.Text(size=(15, 1), key='-OUTPUT-', font='Comic 14')], 
     [sg.Image(key='-OUTPUT4-', size=(180,180))],
