@@ -36,9 +36,25 @@ def formatItemList(itemList):
     newList = []
     for i in itemList:
         #returnString = returnString + i["itemName"] + "\t" + str(i["cost"]) + "\n"
-        returnString = i[1] + "\t" + str(i[2])
+        #returnString = i[1] + "\t" + str(i[2])
+        returnString = standardizeListBox(i)
         newList.append(returnString)
     return newList
+
+def standardizeListBox(list):
+    newline = ""
+    itemName = list[1]
+    itemPrice = list[2]
+    itemPriceString = f"{int(itemPrice)}"
+    if len(itemName) < 31:
+        #newline = itemName + "-" * 5 + "-" * (20-len(itemName)) + str(itemPrice) + "\n"
+        spaces = 51-(len(itemName) + len(itemPriceString))
+        newline = itemName + "." * spaces + itemPriceString + "\n"
+    else:
+        #newline = itemName[:20] + "-" * 5 + str(itemPrice) + "\n"
+        spaces = 21 - len(itemPriceString)
+        newline = itemName[:30] + "." * spaces + itemPriceString + "\n"
+    return newline
 
 def getTotalCost(itemList):
     returnTotal = 0.0
@@ -74,7 +90,7 @@ layout = [
     [sg.Input(key='-IN-', font='Comic 14', pad=(0,(5,5)))],
     [sg.Button('Reset', font='Comic 14', pad=((10,10),(5,5))), sg.Button('Exit', font='Comic 14', pad=((10,10),(5,5))), sg.Button('Remove', font='Comic 14', pad=((10,10),(5,5)))],
     #[sg.Text(size=(30, 10), key='-OUTPUT2-')],
-    [sg.Listbox(values=['Items\t\t'], key='-OUTPUT2-', size=(50, 8), font='Comic 14', pad=(0,(5,5)))],
+    [sg.Listbox(values=['Items\t\t'], key='-OUTPUT2-', size=(50, 8), font='Courier 14', pad=(0,(5,5)))],
     [sg.Text('Total:', pad=((0,(5,5))), font='Comic 14'),
      sg.Text(size=(15, 1), key='-OUTPUT3-', pad=((0,(5,5))), font='Comic 14')]
 ]
