@@ -32,6 +32,6 @@ p.text("\n")
 for i in items:
     p.text(standardize(i))
 
-#p.image("logo.gif")
+#p.image("shopname.png")
 #p.barcode('4006381333931', 'EAN13', 64, 2, '', '')
-p.cut()
+#p.cut()

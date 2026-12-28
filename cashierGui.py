@@ -47,19 +47,6 @@ def formatItemListBox(itemCopy):
     returnString = returnString + itemCopy[1] + "\t" + str(int(itemCopy[2]))
     return returnString
 
-
-#def addToDict(itemDict,itemTuple):
-#    if not(itemDict[itemTuple[0]]):
-#        itemDict[itemTuple[0]] = {
-#            "name": itemTuple[1],
-#            "cost": itemTuple[2],
-#            "discount": itemTuple[3],
-#            "quantity": 1
-#        }
-#    else:
-#        features = itemDict[itemTuple[0]]
-#        features["quantity"] = features["quantity"] + 1
-
 def getTotalCost(itemList):
     returnTotal = 0.0
     returnString = "0p"
@@ -81,11 +68,6 @@ def displayLastItem(itemList):
     image = itemList[-1][4]
     return image
 
-#with open("/Users/nic/Downloads/lectern_icon.png", "rb") as image_file:
-#        encoded_string = base64.b64encode(image_file.read())
-#print("******************")
-#print(encoded_string)
-#print("*******************"
 todayDate = datetime.now()
 formattedDateString = todayDate.strftime("%A %e %B %Y %I:%M %p")
 print(formattedDateString)
@@ -114,20 +96,8 @@ while True:
     if event in (None, 'Exit'):
         break
 
-    #if event == 'Display' and '_Enter':
     if event == '-IN-_Enter':
-        #try:
-            #itemCopy = itemCatalogue[values['-IN-']].copy()
-            #itemList.append(itemCopy)
         itemCopy = fetchItemCatalogue(con,values['-IN-'])
-        
-        #except KeyError:
-        #    sg.popup(f"Unknown item")
-        #    window['-IN-'].update("")
-        #except Exception as e:
-        #    sg.popup(f"Unknown item2.\n{e}")
-        #    window['-IN-'].update("")
-
         if itemCopy:
             itemList.append(itemCopy)
             #itemListBox.append(formatItemListBox(itemCopy))
