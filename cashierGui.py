@@ -40,13 +40,6 @@ def formatItemList(itemList):
         newList.append(returnString)
     return newList
 
-def formatItemListBox(itemCopy):
-    returnString = ""
-    print("itemcopy")
-    print(itemCopy[:-1])
-    returnString = returnString + itemCopy[1] + "\t" + str(int(itemCopy[2]))
-    return returnString
-
 def getTotalCost(itemList):
     returnTotal = 0.0
     returnString = "0p"
@@ -100,7 +93,6 @@ while True:
         itemCopy = fetchItemCatalogue(con,values['-IN-'])
         if itemCopy:
             itemList.append(itemCopy)
-            #itemListBox.append(formatItemListBox(itemCopy))
             itemListBox = formatItemList(itemList)
             window['-OUTPUT-'].update(values['-IN-'])
             #window['-OUTPUT2-'].update(formatItemList(itemList))
