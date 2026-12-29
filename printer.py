@@ -17,7 +17,7 @@ def standardize(list):
 
 items = [["Green Olives", 5.0], ["Multi-seeded Ryvita Thins", 8.99], ["Jacobs Cream Crackers Double Pack", 18.99]]
 
-#""" Seiko Epson Corp. Receipt Printer (EPSON TM-T88III) """
+#""" Obtained input and output usb from: https://github.com/id0Sch/printy/blob/main/backend/backend/printer.py"""
 p = Usb(0x0483, 0x5840, {}, 0, 0x82, 0x4)
 p.text("*******************************\n")
 p.text("-------------------------------\n")

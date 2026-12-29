@@ -105,7 +105,7 @@ layout = [
      sg.Text(size=(15, 1), key='-OUTPUT-', font='Comic 14')], 
     [sg.Image(key='-OUTPUT4-', size=(180,180))],
     [sg.Input(key='-IN-', font='Comic 14', pad=(0,(5,5)))],
-    [sg.Button('Reset', font='Comic 14', pad=((10,10),(5,5))), sg.Button('Exit', font='Comic 14', pad=((10,10),(5,5))), sg.Button('Remove', font='Comic 14', pad=((10,10),(5,5)))],
+    [sg.Button('Reset', font='Comic 14', pad=((10,10),(5,5))), sg.Button('Exit', font='Comic 14', pad=((10,10),(5,5))), sg.Button('Remove', font='Comic 14', pad=((10,10),(5,5))), sg.Button('Print', font='Comic 14', pad=((10,10),(5,5)))],
     #[sg.Text(size=(30, 10), key='-OUTPUT2-')],
     [sg.Listbox(values=['Items\t\t'], key='-OUTPUT2-', size=(50, 8), font='Courier 14', pad=(0,(5,5)))],
     [sg.Text('Total:', pad=((0,(5,5))), font='Comic 14'),
