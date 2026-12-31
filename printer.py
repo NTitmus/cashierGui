@@ -34,4 +34,4 @@ for i in items:
 
 #p.image("shopname.png")
 #p.barcode('4006381333931', 'EAN13', 64, 2, '', '')
-#p.cut()
+p.cut()

@@ -1,3 +1,4 @@
+from escpos.printer import Usb
 import PySimpleGUI as sg
 import sqlite3
 import base64
@@ -29,7 +30,11 @@ sg.theme('BluePurple')
 
 itemList = []
 itemListBox = []
+globalDiscountAmount = 5
+globalDicountApplied = False
+
 con = sqlite3.connect("itemCatalogue.db")
+p = Usb(0x0483, 0x5840, {}, 0, 0x82, 0x4)
 
 def formatItemList(itemList):
     returnString = ""
@@ -65,6 +70,14 @@ def getTotalCost(itemList):
         returnString = f"{int(returnTotal)}" + "p"
     return returnString
 
+def getDiscount(itemList):
+    returnDiscountAmount = 0.0
+    returnString = "0p"
+    for i in itemList:
+        returnDiscountAmount = returnDiscountAmount + i[2] * globalDiscountAmount / 100
+        returnString = f"{int(returnDiscountAmount)}" + "p"
+    return returnString
+
 def fetchItemCatalogue(con,id):
     cur = con.cursor()
     res = cur.execute("SELECT * from items where id = ?;", (id,))
@@ -89,6 +102,9 @@ def printReceiptHeader(p):
     p.text("sssssssssssssssssssssssssssssss\n")
     p.text("\n")
 
+#def printReceipt(p, itemList):
+#    print("hello")
+
 #def printReceiptItemList(p, itemList):
 
 
@@ -103,13 +119,16 @@ layout = [
     [sg.Push(), sg.Text(formattedDateString, font='Comic 14')],
     [sg.Text('Barcode:', font='Comic 14'),
      sg.Text(size=(15, 1), key='-OUTPUT-', font='Comic 14')], 
-    [sg.Image(key='-OUTPUT4-', size=(180,180))],
+    [sg.Image(key='-OUTPUT4-')],
     [sg.Input(key='-IN-', font='Comic 14', pad=(0,(5,5)))],
-    [sg.Button('Reset', font='Comic 14', pad=((10,10),(5,5))), sg.Button('Exit', font='Comic 14', pad=((10,10),(5,5))), sg.Button('Remove', font='Comic 14', pad=((10,10),(5,5))), sg.Button('Print', font='Comic 14', pad=((10,10),(5,5)))],
+    [sg.Button('Reset', font='Comic 14', pad=((10,10),(5,5))), sg.Button('Exit', font='Comic 14', pad=((10,10),(5,5))), sg.Button('Remove', font='Comic 14', pad=((10,10),(5,5))), sg.Button('Print', font='Comic 14', pad=((10,10),(5,5))) ,sg.Button( \
+    'help', font='Comic 14', pad=((10,10),(5,5)))], 
     #[sg.Text(size=(30, 10), key='-OUTPUT2-')],
     [sg.Listbox(values=['Items\t\t'], key='-OUTPUT2-', size=(50, 8), font='Courier 14', pad=(0,(5,5)))],
     [sg.Text('Total:', pad=((0,(5,5))), font='Comic 14'),
-     sg.Text(size=(15, 1), key='-OUTPUT3-', pad=((0,(5,5))), font='Comic 14')]
+     sg.Text(size=(14, 1), key='-OUTPUT3-', pad=((0,(5,5))), font='Comic 14')],
+    [sg.Text('Discount:', pad=((0,(5,5))), font='Comic 14'),
+     sg.Text(size=(14, 1), key='-OUTPUT5-', pad=((0,(5,5))), font='Comic 14')]
 ]
 
 window = sg.Window('Cashier', layout, finalize=True)
@@ -123,31 +142,40 @@ while True:
         break
 
     if event == '-IN-_Enter':
-        itemCopy = fetchItemCatalogue(con,values['-IN-'])
-        if itemCopy:
-            itemList.append(itemCopy)
-            itemListBox = formatItemList(itemList)
-            window['-OUTPUT-'].update(values['-IN-'])
-            #window['-OUTPUT2-'].update(formatItemList(itemList))
-            window['-OUTPUT2-'].update(itemListBox)
-            #window['-OUTPUT2-'].update(itemList)
-            window['-OUTPUT4-'].update(data=displayLastItem(itemList))
-            window['-OUTPUT3-'].update(getTotalCost(itemList))
+        if values['-IN-'] == "4006381333931":
+            globalDicountApplied = True
             window['-IN-'].update("")
         else:
-            sg.popup(f"Unknown item")
-            window['-IN-'].update("")
+            itemCopy = fetchItemCatalogue(con,values['-IN-'])
+            if itemCopy:
+                itemList.append(itemCopy)
+                #print(itemList)
+                itemListBox = formatItemList(itemList)
+                window['-OUTPUT-'].update(values['-IN-'])
+                #window['-OUTPUT2-'].update(formatItemList(itemList))
+                window['-OUTPUT2-'].update(itemListBox)
+                #window['-OUTPUT2-'].update(itemList)
+                window['-OUTPUT4-'].update(data=displayLastItem(itemList))
+                window['-OUTPUT3-'].update(getTotalCost(itemList))
+                if globalDicountApplied:
+                    window['-OUTPUT5-'].update(getDiscount(itemList))
+                window['-IN-'].update("")
+            else:
+                sg.popup(f"Unknown item")
+                window['-IN-'].update("")
 
         
     if event == 'Reset':
         itemList = []
         itemListBox = []
-        print(itemList)
+        globalDicountApplied = False
+        #print(itemList)
         window['-OUTPUT-'].update("")
         window['-OUTPUT2-'].update("")
         window['-IN-'].update("")
         window['-OUTPUT4-'].update(None)
         window['-OUTPUT3-'].update(getTotalCost(itemList))
+        window['-OUTPUT5-'].update("")
     if event == 'Remove':
         text = sg.popup_get_text('What item do you want to remove?')
         if text != None:
@@ -165,6 +193,36 @@ while True:
                 window['-OUTPUT3-'].update(getTotalCost(itemList))
             except Exception as e:
                 sg.popup(f"Not in scanned items. Error: {e}")
+    if event == 'Print':
+        printReceiptHeader(p)
+        for a in itemList:
+            print(type(a))
+            print(a[1] + str(a[2]))
+            lineToBePrinted = standardize(a, 20, 32)
+            p.text(lineToBePrinted)
+        
+        x = getTotalCost(itemList)
+        newX = x[:-1]
+        totalString = standardize((None,"TOTAL", newX,None,None), 20, 32)
+        p.text("\n")
+        p.text(totalString)
+        p.text("\n")
+        newY = "0"
+        if globalDicountApplied:
+            y = getDiscount(itemList)
+            newY = y[:-1]
+            discountString = standardize((None,"Discount", newY,None,None), 20, 32)
+            p.text(discountString)
+        p.text("\n")
+        p.text(standardize((None,"BALANCE DUE",int(newX)-int(newY),None,None), 20, 32))
+
+        p.text("\n")
+        p.text("\n")
+        p.text("\n")
+        p.text("Receive a discount at your next shop!")
+        p.barcode('4006381333931', 'EAN13', 64, 2, '', '')
+        p.cut()
+
 
 con.close()
 window.close()
